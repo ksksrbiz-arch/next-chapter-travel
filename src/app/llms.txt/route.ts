@@ -5,7 +5,7 @@
  */
 export const dynamic = "force-static";
 
-const SITE = "https://nextchaptertravel.com";
+import { SITE_URL as SITE } from "@/lib/site";
 
 const body = `# Next Chapter Travel
 

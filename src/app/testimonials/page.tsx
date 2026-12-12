@@ -6,6 +6,7 @@ import { ProofQuoteCard } from "@/components/proof-quote-card";
 import { testimonials } from "@/lib/data";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/testimonials" },
   title: "Testimonials",
   description:
     "Real words from travelers we've planned for — Disney and Universal trips, cruises, all-inclusive escapes, and multi-generation family vacations.",

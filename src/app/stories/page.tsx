@@ -5,6 +5,7 @@ import { Reveal } from "@/components/ui/reveal";
 import { JournalGrid } from "@/components/content-journal-grid";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/stories" },
   title: "Stories",
   description:
     "Trip ideas, planning guides, and destination inspiration from the Next Chapter Travel team.",

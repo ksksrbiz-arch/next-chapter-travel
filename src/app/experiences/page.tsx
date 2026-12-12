@@ -10,6 +10,7 @@ import { photos } from "@/lib/images";
 import type { ExperienceCategory } from "@/lib/types";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/experiences" },
   title: "Experiences",
   description:
     "Theme-park adventures, luxury cruises, and all-inclusive escapes — browse a sample of what we plan, then tell us yours. Every trip is custom-built around you.",

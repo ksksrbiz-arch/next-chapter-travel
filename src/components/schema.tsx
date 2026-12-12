@@ -4,7 +4,9 @@
  * any schema.org object; use breadcrumb() for BreadcrumbList trails.
  */
 
-export const SITE_URL = "https://nextchaptertravel.com";
+import { SITE_URL } from "@/lib/site";
+
+export { SITE_URL };
 
 export function Schema({ data }: { data: object }) {
   return (

@@ -6,6 +6,7 @@ import { CtaBanner } from "@/components/cta-banner";
 import { Reveal } from "@/components/ui/reveal";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/how-it-works" },
   title: "How it works",
   description:
     "From the first idea to the trip itself, here's exactly how planning with Next Chapter Travel works — in four clear chapters.",

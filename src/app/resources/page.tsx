@@ -6,6 +6,7 @@ import { Reveal } from "@/components/ui/reveal";
 import { GuideCards } from "@/components/content-guide-cards";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/resources" },
   title: "Resources",
   description:
     "Free planning guides and honest answers to common questions about theme-park trips, cruises, and all-inclusive resorts.",
