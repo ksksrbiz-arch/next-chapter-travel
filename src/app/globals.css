@@ -7,12 +7,16 @@
     --header-h: 76px;
   }
   html {
+    /* Decorative bleeds (blurred glows, offset cards) must never make the page
+       scroll sideways on phones. clip (not hidden) keeps the sticky header working. */
+    overflow-x: clip;
     scroll-behavior: smooth;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
   }
   body {
     @apply bg-paper text-ink font-sans antialiased;
+    overflow-x: clip;
   }
   ::selection {
     @apply bg-clay/25 text-ink;
@@ -24,7 +28,6 @@
       animation-iteration-count: 1 !important;
       transition-duration: 0.001ms !important;
       scroll-behavior: auto !important;
-      transform: none !important;
       animation: none !important;
     }
   }
