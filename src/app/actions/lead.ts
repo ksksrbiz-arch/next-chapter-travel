@@ -1,12 +1,66 @@
 "use server";
 
 import { getSql, dbConfigured } from "@/lib/db";
+import { CONTACT_EMAIL } from "@/lib/site";
 
 export interface LeadState {
   ok: boolean;
   message: string;
   errors?: Record<string, string>;
+  /**
+   * Set when the request could not be saved on our side. A prefilled mailto:
+   * link so the traveler can send the exact same request from their own email
+   * app in one tap. A lead is never silently dropped.
+   */
+  mailto?: string;
 }
+
+type Lead = {
+  full_name: string;
+  email: string;
+  phone: string;
+  interest: string;
+  travel_dates: string;
+  party_size: string;
+  budget: string;
+  message: string;
+};
+
+const INTEREST_LABEL: Record<string, string> = {
+  "theme-parks": "Theme parks & adventures",
+  cruises: "Cruises & all-inclusive resorts",
+  both: "Both, or not sure yet",
+  "not-sure": "Just exploring",
+};
+
+/** Builds a prefilled email holding everything the traveler typed. */
+function buildMailto(lead: Lead): string {
+  const lines = [
+    "Hi Jessica and Wendy,",
+    "",
+    "I'd love help planning a trip. Here are my details:",
+    "",
+    `Name: ${lead.full_name}`,
+    `Email: ${lead.email}`,
+    lead.phone && `Phone: ${lead.phone}`,
+    `Interested in: ${INTEREST_LABEL[lead.interest] ?? lead.interest}`,
+    lead.travel_dates && `Rough dates: ${lead.travel_dates}`,
+    lead.party_size && `Party size: ${lead.party_size}`,
+    lead.budget && `Budget: ${lead.budget}`,
+    lead.message && "",
+    lead.message && lead.message,
+    "",
+    "(Sent from the Plan your trip form on your website.)",
+  ].filter((l): l is string => typeof l === "string");
+
+  const subject = `Trip planning request from ${lead.full_name}`;
+  return `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(
+    lines.join("\n"),
+  )}`;
+}
+
+const FALLBACK_MESSAGE =
+  "We couldn't save your request on our side just now, so nothing has reached us yet. Tap the button below to send it from your email app. Everything you typed is already filled in.";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -16,7 +70,7 @@ export async function submitLead(
 ): Promise<LeadState> {
   const get = (k: string) => (formData.get(k) as string | null)?.trim() ?? "";
 
-  const lead = {
+  const lead: Lead = {
     full_name: get("full_name"),
     email: get("email"),
     phone: get("phone"),
@@ -39,12 +93,10 @@ export async function submitLead(
   if (get("company")) return { ok: true, message: "Thanks! We'll be in touch soon." };
 
   if (!dbConfigured()) {
-    // Lets the form work end-to-end in local dev before the database is wired.
-    console.warn("[lead] DATABASE_URL not set — lead not persisted:", lead);
-    return {
-      ok: true,
-      message: "Thanks! We'll be in touch soon. (Dev mode: set DATABASE_URL to save leads.)",
-    };
+    // No database wired yet. Never tell the traveler "thanks" for a request
+    // nobody will see: hand it to their email app instead, fully prefilled.
+    console.warn("[lead] DATABASE_URL not set; handing lead to the email fallback");
+    return { ok: false, message: FALLBACK_MESSAGE, mailto: buildMailto(lead) };
   }
 
   try {
@@ -65,10 +117,6 @@ export async function submitLead(
     return { ok: true, message: "Thanks! One of us will be in touch within one business day." };
   } catch (err) {
     console.error("[lead] insert failed:", err);
-    return {
-      ok: false,
-      message:
-        "Something hiccuped on our end while saving your request. Mind emailing us at nextchaptertravel26@gmail.com? We'd love to help.",
-    };
+    return { ok: false, message: FALLBACK_MESSAGE, mailto: buildMailto(lead) };
   }
 }

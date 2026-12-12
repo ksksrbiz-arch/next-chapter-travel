@@ -8,6 +8,7 @@ import { Reveal } from "@/components/ui/reveal";
 import { photos } from "@/lib/images";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/plan-your-trip" },
   title: "Plan your trip",
   description:
     "Tell us about the trip you've been meaning to take. Theme parks, cruises, or both — one of our agents will build a plan around you.",

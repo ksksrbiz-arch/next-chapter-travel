@@ -16,6 +16,11 @@ import { BecomeAgent } from "@/components/become-agent";
 import { CtaBanner } from "@/components/cta-banner";
 import { Reveal } from "@/components/ui/reveal";
 import { experiences, testimonials } from "@/lib/data";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+};
 
 export default function HomePage() {
   // Balanced teaser: one parks, one cruise, one both.

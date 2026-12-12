@@ -10,6 +10,7 @@ import { team } from "@/lib/data";
 import { photos, unsplash } from "@/lib/images";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/about" },
   title: "About",
   description:
     "Next Chapter Travel is a boutique agency co-owned by two specialists — Wendy for theme parks, Jessica for cruises. One agency, every detail handled.",

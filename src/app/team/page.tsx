@@ -7,6 +7,7 @@ import { Reveal } from "@/components/ui/reveal";
 import { team } from "@/lib/data";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/team" },
   title: "Meet the team",
   description:
     "Meet Next Chapter Travel — co-owners Wendy and Jessica and a growing team of specialist travel agents who plan every kind of trip.",

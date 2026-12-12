@@ -1,3 +1,4 @@
+import { SITE_URL } from "@/lib/site";
 import type { Metadata, Viewport } from "next";
 import { Pinyon_Script, Mulish } from "next/font/google";
 import Script from "next/script";
@@ -26,7 +27,7 @@ const mulish = Mulish({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://nextchaptertravel.com"),
+  metadataBase: new URL(SITE_URL),
   title: {
     default: "Next Chapter Travel — Your Next Chapter of Travel",
     template: "%s · Next Chapter Travel",
@@ -41,14 +42,10 @@ export const metadata: Metadata = {
     "all-inclusive resorts",
     "family travel",
   ],
-  alternates: {
-    canonical: "/",
-  },
   openGraph: {
     title: "Next Chapter Travel — Your Next Chapter of Travel",
     description:
       "Theme-park adventures and luxury cruises, planned end to end. Real specialists, one agency.",
-    url: "https://nextchaptertravel.com",
     siteName: "Next Chapter Travel",
     locale: "en_US",
     type: "website",
