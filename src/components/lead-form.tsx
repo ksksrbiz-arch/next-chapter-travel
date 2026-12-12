@@ -53,6 +53,11 @@ function SuccessCheck() {
 
 export function LeadForm() {
   const [state, formAction, pending] = useActionState(submitLead, initial);
+  // The email fallback is built from the last submission. Once the traveler
+  // edits anything, hide it so they never send stale details; resubmitting
+  // returns a fresh state object and brings it back with the new values.
+  const [editedState, setEditedState] = useState<LeadState | null>(null);
+  const showFallback = Boolean(state.mailto) && editedState !== state;
 
   // Record the conversion goal once, when the inquiry succeeds.
   useEffect(() => {
@@ -96,7 +101,13 @@ export function LeadForm() {
   }
 
   return (
-    <form action={formAction} className="surface space-y-5 p-7 sm:p-9">
+    <form
+      action={formAction}
+      onChange={() => {
+        if (state.mailto) setEditedState(state);
+      }}
+      className="surface space-y-5 p-7 sm:p-9"
+    >
       {/* Honeypot — visually hidden, off the tab order */}
       <input
         type="text"
@@ -216,7 +227,7 @@ export function LeadForm() {
         <p role="alert" className="text-sm text-clay">{state.message}</p>
       )}
 
-      {state.mailto && (
+      {showFallback && (
         <div role="alert" className="rounded-2xl border-2 border-clay/40 bg-cream p-5">
           <p className="text-sm text-ink">{state.message}</p>
           <a
