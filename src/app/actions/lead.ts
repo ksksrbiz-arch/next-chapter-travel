@@ -13,6 +13,8 @@ export interface LeadState {
    * app in one tap. A lead is never silently dropped.
    */
   mailto?: string;
+  /** What the traveler typed, echoed back so the form keeps it after a failed save. */
+  values?: Partial<Record<keyof Lead, string>>;
 }
 
 type Lead = {
@@ -35,6 +37,7 @@ const INTEREST_LABEL: Record<string, string> = {
 
 /** Builds a prefilled email holding everything the traveler typed. */
 function buildMailto(lead: Lead): string {
+  const detail = (label: string, value: string) => (value ? `${label}: ${value}` : null);
   const lines = [
     "Hi Jessica and Wendy,",
     "",
@@ -42,16 +45,15 @@ function buildMailto(lead: Lead): string {
     "",
     `Name: ${lead.full_name}`,
     `Email: ${lead.email}`,
-    lead.phone && `Phone: ${lead.phone}`,
+    detail("Phone", lead.phone),
     `Interested in: ${INTEREST_LABEL[lead.interest] ?? lead.interest}`,
-    lead.travel_dates && `Rough dates: ${lead.travel_dates}`,
-    lead.party_size && `Party size: ${lead.party_size}`,
-    lead.budget && `Budget: ${lead.budget}`,
-    lead.message && "",
-    lead.message && lead.message,
+    detail("Rough dates", lead.travel_dates),
+    detail("Party size", lead.party_size),
+    detail("Budget", lead.budget),
+    ...(lead.message ? ["", lead.message] : []),
     "",
     "(Sent from the Plan your trip form on your website.)",
-  ].filter((l): l is string => typeof l === "string");
+  ].filter((l): l is string => l !== null);
 
   const subject = `Trip planning request from ${lead.full_name}`;
   return `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(
@@ -86,7 +88,7 @@ export async function submitLead(
   if (!EMAIL_RE.test(lead.email))
     errors.email = "Hmm, that email looks off — mind double-checking?";
   if (Object.keys(errors).length) {
-    return { ok: false, message: "Almost there — just a couple of quick fixes below.", errors };
+    return { ok: false, message: "Almost there — just a couple of quick fixes below.", errors, values: lead };
   }
 
   // Honeypot — bots fill hidden fields; humans don't.
@@ -96,7 +98,7 @@ export async function submitLead(
     // No database wired yet. Never tell the traveler "thanks" for a request
     // nobody will see: hand it to their email app instead, fully prefilled.
     console.warn("[lead] DATABASE_URL not set; handing lead to the email fallback");
-    return { ok: false, message: FALLBACK_MESSAGE, mailto: buildMailto(lead) };
+    return { ok: false, message: FALLBACK_MESSAGE, mailto: buildMailto(lead), values: lead };
   }
 
   try {
@@ -117,6 +119,6 @@ export async function submitLead(
     return { ok: true, message: "Thanks! One of us will be in touch within one business day." };
   } catch (err) {
     console.error("[lead] insert failed:", err);
-    return { ok: false, message: FALLBACK_MESSAGE, mailto: buildMailto(lead) };
+    return { ok: false, message: FALLBACK_MESSAGE, mailto: buildMailto(lead), values: lead };
   }
 }

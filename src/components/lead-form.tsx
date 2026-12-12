@@ -168,11 +168,11 @@ export function LeadForm() {
       <div className="grid gap-5 sm:grid-cols-2">
         <div>
           <Label htmlFor="phone">Phone (optional)</Label>
-          <Input id="phone" name="phone" type="tel" placeholder="(555) 555-5555" />
+          <Input id="phone" name="phone" defaultValue={state.values?.phone} type="tel" placeholder="(555) 555-5555" />
         </div>
         <div>
           <Label htmlFor="interest">I&apos;m interested in</Label>
-          <Select id="interest" name="interest" defaultValue="both">
+          <Select id="interest" name="interest" defaultValue={state.values?.interest ?? "both"}>
             <option value="theme-parks">Theme parks &amp; adventures</option>
             <option value="cruises">Cruises &amp; all-inclusive resorts</option>
             <option value="both">Both — or not sure yet</option>
@@ -184,15 +184,15 @@ export function LeadForm() {
       <div className="grid gap-5 sm:grid-cols-3">
         <div>
           <Label htmlFor="travel_dates">Rough dates</Label>
-          <Input id="travel_dates" name="travel_dates" placeholder="e.g. Spring 2026" />
+          <Input id="travel_dates" name="travel_dates" defaultValue={state.values?.travel_dates} placeholder="e.g. Spring 2026" />
         </div>
         <div>
           <Label htmlFor="party_size">Party size</Label>
-          <Input id="party_size" name="party_size" placeholder="e.g. 2 adults, 2 kids" />
+          <Input id="party_size" name="party_size" defaultValue={state.values?.party_size} placeholder="e.g. 2 adults, 2 kids" />
         </div>
         <div>
           <Label htmlFor="budget">Budget (optional)</Label>
-          <Input id="budget" name="budget" placeholder="Ballpark is fine" />
+          <Input id="budget" name="budget" defaultValue={state.values?.budget} placeholder="Ballpark is fine" />
         </div>
       </div>
 
@@ -238,7 +238,7 @@ export function LeadForm() {
       )}
 
       <div className="flex flex-col gap-3 pt-1 sm:flex-row sm:items-center">
-        <Button type="submit" size="lg" loading={pending} className="sm:w-auto">
+        <Button type="submit" size="lg" loading={pending} className="whitespace-nowrap sm:w-auto">
           {pending ? "Sending…" : "Send my request"}
         </Button>
         <p className="text-xs text-stone">
