@@ -2,7 +2,7 @@
 
 import { useActionState, useEffect, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
-import { Check } from "lucide-react";
+import { Check, Mail } from "lucide-react";
 import { submitLead, type LeadState } from "@/app/actions/lead";
 import { track } from "@/lib/analytics";
 import { Button } from "@/components/ui/button";
@@ -212,8 +212,29 @@ export function LeadForm() {
         />
       </div>
 
-      {state.message && !state.ok && (
+      {state.message && !state.ok && !state.mailto && (
         <p role="alert" className="text-sm text-clay">{state.message}</p>
+      )}
+
+      {state.mailto && (
+        <div role="alert" className="rounded-2xl border-2 border-clay/40 bg-cream p-5">
+          <p className="text-sm text-ink">{state.message}</p>
+          <a
+            href={state.mailto}
+            onClick={() => track("Lead: Email fallback")}
+            className="mt-4 inline-flex h-12 items-center justify-center gap-2 rounded-full bg-clay px-7 text-[0.95rem] font-bold tracking-wide text-cream shadow-card transition-all duration-200 hover:bg-ink hover:shadow-lift focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-clay focus-visible:ring-offset-2 focus-visible:ring-offset-paper"
+          >
+            <Mail className="h-4 w-4" aria-hidden="true" />
+            Email my request
+          </a>
+          <p className="mt-3 text-xs text-stone">
+            Prefer to talk? Call or text{" "}
+            <a href="tel:+13367803389" className="font-semibold text-clay hover:underline">
+              336-780-3389
+            </a>
+            .
+          </p>
+        </div>
       )}
 
       <div className="flex flex-col gap-3 pt-1 sm:flex-row sm:items-center">
